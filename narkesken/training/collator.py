@@ -1,5 +1,3 @@
-"""CTC data collator: independently pad audio inputs and label sequences."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,13 +6,6 @@ from typing import Any
 
 @dataclass
 class DataCollatorCTCWithPadding:
-    """Standard wav2vec2 CTC collator.
-
-    The processor pads the raw audio to the longest item in the batch; labels
-    are padded separately and their padding positions are set to ``-100`` so the
-    CTC loss ignores them.
-    """
-
     processor: Any
     padding: bool = True
 

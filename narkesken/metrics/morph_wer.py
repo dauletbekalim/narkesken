@@ -1,35 +1,3 @@
-"""Morphology-aware error rate (M-WER) for agglutinative-language ASR.
-
-Motivation
-----------
-Plain WER counts every non-matching word as one full error. For Kazakh that is
-badly miscalibrated: a hypothesis that gets the *root* right but attaches the
-wrong *suffix chain* (a case/tense/possession slip) is penalized exactly like a
-completely unrelated word. Yet those two failures mean very different things —
-the first is "understood the word, mis-inflected it", the second is "did not
-recognize the word at all" — with very different downstream cost (e.g. for a
-reading tutor used by schoolchildren).
-
-M-WER fixes this by making the *substitution* cost a function of the
-morphological relationship between the reference and hypothesis words. It reuses
-the Levenshtein *alignment* from :mod:`narkesken.metrics.wer` (so insertions and
-deletions are handled the standard way) and, for each aligned substitution,
-decomposes both words with :mod:`narkesken.morphology` and charges:
-
-    cost(sub) =  w_root · [root mismatch]
-              +  w_suffix · (normalized suffix-chain edit distance)
-
-A pure suffix error therefore costs ``w_suffix`` (small); a root error costs at
-least ``w_root`` (large). With ``w_root = 1`` and ``w_suffix = 0`` M-WER reduces
-to a lenient metric that ignores inflection entirely; with ``w_root = w_suffix =
-1`` and a coarse decomposition it approaches ordinary WER. The default sits in
-between.
-
-The metric also returns a **breakdown** (exact / suffix-only / root errors,
-plus insertions and deletions) so error analysis can see *where* a model fails,
-not just how often.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -55,11 +23,11 @@ def _levenshtein(a: list[str], b: list[str]) -> int:
 @dataclass
 class MorphWERResult:
     m_wer: float
-    wer_equivalent: float          # unit-cost WER over the same alignment
+    wer_equivalent: float
     n_ref_words: int
     exact: int = 0
-    suffix_only: int = 0           # root correct, suffix chain differs
-    root_errors: int = 0           # substitutions with a wrong root
+    suffix_only: int = 0
+    root_errors: int = 0
     insertions: int = 0
     deletions: int = 0
     total_cost: float = 0.0
@@ -74,8 +42,6 @@ class MorphWERResult:
 
 
 class MorphologyAwareWER:
-    """Callable scorer for the morphology-aware error rate."""
-
     def __init__(
         self,
         segmenter: KazakhSegmenter | None = None,
@@ -94,22 +60,13 @@ class MorphologyAwareWER:
         self.collect_examples = collect_examples
 
     def _sub_cost(self, ref_word: str, hyp_word: str) -> tuple[float, str]:
-        """Weighted cost of substituting ``hyp_word`` for ``ref_word``.
-
-        Returns ``(cost, kind)`` where ``kind`` is ``"suffix"`` or ``"root"``.
-        """
         ra = self.seg.best(ref_word)
         ha = self.seg.best(hyp_word)
         if ra.root == ha.root:
-            # Same root -> charge only for the suffix-chain divergence,
-            # normalized by the longer chain so a single wrong marker on a long
-            # chain isn't over-counted.
             chain_dist = _levenshtein(ra.suffix_chain, ha.suffix_chain)
             denom = max(len(ra.suffix_chain), len(ha.suffix_chain), 1)
             cost = self.w_suffix * (chain_dist / denom)
             return cost, "suffix"
-        # Different root: full root penalty, plus a share of suffix divergence
-        # (a wrong root usually drags the suffixes with it).
         chain_dist = _levenshtein(ra.suffix_chain, ha.suffix_chain)
         denom = max(len(ra.suffix_chain), len(ha.suffix_chain), 1)
         cost = self.w_root + self.w_suffix * (chain_dist / denom)
@@ -164,7 +121,6 @@ def morphology_aware_wer(
     w_root: float = 1.0,
     w_suffix: float = 0.35,
 ) -> MorphWERResult:
-    """Convenience wrapper around :class:`MorphologyAwareWER`."""
     return MorphologyAwareWER(w_root=w_root, w_suffix=w_suffix).compute(
         references, hypotheses
     )

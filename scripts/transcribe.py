@@ -1,5 +1,3 @@
-"""CLI: transcribe one or more .wav files with a fine-tuned model."""
-
 from __future__ import annotations
 
 import argparse

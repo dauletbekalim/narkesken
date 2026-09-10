@@ -1,5 +1,3 @@
-"""CLI: generate synthetic sample data (demo only — not real speech)."""
-
 from __future__ import annotations
 
 import argparse

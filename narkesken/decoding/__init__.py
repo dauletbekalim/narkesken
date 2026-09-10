@@ -1,5 +1,3 @@
-"""CTC decoding: greedy, prefix beam search, and n-gram LM shallow fusion."""
-
 from .beam_search import (
     ctc_prefix_beam_search,
     greedy_ctc_decode,

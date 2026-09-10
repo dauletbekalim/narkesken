@@ -1,15 +1,3 @@
-"""CLI: evaluate a model (or a hyp/ref file pair) with WER + morphology-aware M-WER.
-
-Usage
------
-    # Score two text files (one utterance per line):
-    python scripts/evaluate.py --hyp hyps.txt --ref refs.txt
-
-    # Run a trained model over a prepared dataset's test split, then score:
-    python scripts/evaluate.py --model checkpoints/narkesken --dataset data/prepared \
-        --strategy beam+lm --lm checkpoints/kaz.lm
-"""
-
 from __future__ import annotations
 
 import argparse

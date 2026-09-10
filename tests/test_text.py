@@ -22,5 +22,4 @@ def test_build_vocab_has_special_tokens():
     vocab = build_vocab(["сәлем әлем"])
     for tok in ("|", "[UNK]", "[PAD]"):
         assert tok in vocab
-    # indices are unique and contiguous
     assert sorted(vocab.values()) == list(range(len(vocab)))

@@ -1,10 +1,3 @@
-"""Assemble processor + model + HuggingFace Trainer for wav2vec2 CTC fine-tuning.
-
-Heavy imports (torch / transformers / datasets) are deferred into the functions
-so that importing :mod:`narkesken` stays cheap for the pure-Python components
-(morphology, metrics, decoding, LM).
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,7 +8,6 @@ from .config import TrainConfig
 
 
 def build_processor(vocab_path: str | Path):
-    """Create a Wav2Vec2Processor from a character ``vocab.json``."""
     from transformers import (
         Wav2Vec2CTCTokenizer,
         Wav2Vec2FeatureExtractor,

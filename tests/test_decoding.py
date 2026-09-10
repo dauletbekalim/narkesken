@@ -8,7 +8,6 @@ from narkesken.decoding import ModifiedKneserNeyLM, ctc_prefix_beam_search
 from narkesken.decoding.beam_search import greedy_ctc_decode
 
 
-# id map: 0=blank, 1='а', 2='б', 3='|'(space)
 ID_TO_CHAR = {0: "[PAD]", 1: "а", 2: "б", 3: "|"}
 BLANK = 0
 
@@ -23,14 +22,13 @@ def _one_hot_logprobs(seq_ids, vocab_size=4, hot=0.9):
 
 
 def test_greedy_collapses_repeats_and_blanks():
-    # 'а','а'(repeat, collapsed),blank,'а' -> "аа" ; then space, 'б'
     frames = _one_hot_logprobs([1, 1, 0, 1, 3, 2])
     out = greedy_ctc_decode(frames, ID_TO_CHAR, blank_id=BLANK)
     assert out == "аа б"
 
 
 def test_beam_search_recovers_simple_sequence():
-    frames = _one_hot_logprobs([1, 0, 2, 0, 1])  # а б а
+    frames = _one_hot_logprobs([1, 0, 2, 0, 1])
     results = ctc_prefix_beam_search(frames, ID_TO_CHAR, blank_id=BLANK, beam_width=8)
     assert results
     assert results[0][0] == "аба"
@@ -45,7 +43,6 @@ def test_kneser_ney_probabilities_sum_reasonably():
     lm = ModifiedKneserNeyLM.train(corpus, order=2)
     p = lm.prob("барамын", ["мектепке"])
     assert 0.0 <= p <= 1.0
-    # A seen continuation should beat an unseen one.
     assert lm.prob("барамын", ["мектепке"]) > lm.prob("келді", ["үйге"])
 
 

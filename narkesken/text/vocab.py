@@ -1,5 +1,3 @@
-"""Character vocabulary construction for the wav2vec2 CTC head."""
-
 from __future__ import annotations
 
 import json
@@ -14,12 +12,6 @@ PAD_TOKEN = "[PAD]"
 
 
 def build_vocab(transcripts: list[str], *, min_count: int = 1) -> dict[str, int]:
-    """Build a character->index vocab from (already collectible) transcripts.
-
-    Characters occurring fewer than ``min_count`` times are dropped (they will
-    map to ``[UNK]``), which guards against rare OCR/encoding noise inflating
-    the softmax. The space is remapped to the CTC word-delimiter ``|``.
-    """
     counts: Counter[str] = Counter()
     for t in transcripts:
         counts.update(normalize_text(t).replace(" ", ""))

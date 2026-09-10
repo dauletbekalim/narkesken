@@ -1,11 +1,3 @@
-"""Dependency-free demo of the morphology analyzer + M-WER metric.
-
-Runs with only the Python standard library (no torch/transformers), so it's the
-quickest way to see the interesting parts of Narkesken working:
-
-    python scripts/demo_morphology.py
-"""
-
 from __future__ import annotations
 
 import sys
@@ -17,16 +9,16 @@ from narkesken.metrics import MorphologyAwareWER, word_error_rate  # noqa: E402
 from narkesken.morphology import KazakhSegmenter  # noqa: E402
 
 WORDS = [
-    "мектеп",           # bare root
-    "мектептер",        # + PL
-    "мектептерім",      # + PL + POSS.1sg
-    "мектептерімде",    # + PL + POSS + LOC
-    "балаларына",       # bala + PL + POSS + DAT (epenthetic -н-)
-    "үйлерде",          # üy + PL + LOC
-    "досым",            # dos + POSS.1sg
-    "барамын",          # bar + PRES + 1sg
-    "оқыдым",           # oqy + PAST + 1sg
-    "келмедім",         # kel + NEG + PAST + 1sg
+    "мектеп",
+    "мектептер",
+    "мектептерім",
+    "мектептерімде",
+    "балаларына",
+    "үйлерде",
+    "досым",
+    "барамын",
+    "оқыдым",
+    "келмедім",
 ]
 
 
@@ -41,17 +33,15 @@ def demo_segmentation() -> None:
 
 
 def demo_metric() -> None:
-    # References vs hypotheses that differ ONLY by inflection (suffix) in some
-    # words, and by the actual root in others.
     refs = [
-        "мен мектепке барамын",         # ref
+        "мен мектепке барамын",
         "балалар кітаптарын оқыды",
         "ол үйге келді",
     ]
     hyps = [
-        "мен мектепте барамын",         # мектепКЕ -> мектепТЕ : suffix-only (root ok)
-        "балалар кітаптарын оқыды",     # exact
-        "ол үйге кетті",                # келді -> кетті : different root
+        "мен мектепте барамын",
+        "балалар кітаптарын оқыды",
+        "ол үйге кетті",
     ]
     wer = word_error_rate(refs, hyps)
     m = MorphologyAwareWER(w_root=1.0, w_suffix=0.35).compute(refs, hyps)

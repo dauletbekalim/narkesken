@@ -1,13 +1,3 @@
-"""CLI: train a modified Kneser-Ney n-gram LM for shallow fusion.
-
-By default the LM is trained on **morpheme** sequences (each word segmented via
-the Kazakh analyzer), which is the recommended setup for Kazakh — it drastically
-reduces OOV compared with a word-level model. Pass ``--word-level`` to train on
-raw word tokens instead.
-
-Input is a plain-text corpus, one sentence per line (already Kazakh Cyrillic).
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -52,7 +42,7 @@ def main() -> None:
     lm = ModifiedKneserNeyLM.train(seqs, order=args.order)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     lm.save(args.out)
-    ppl = lm.perplexity(seqs)  # train-set perplexity (sanity check only)
+    ppl = lm.perplexity(seqs)
     unit = "words" if args.word_level else "morphemes"
     print(f"Trained {args.order}-gram {unit} LM on {len(seqs)} sentences.")
     print(f"  vocab={len(lm.vocab)}  train-set perplexity={ppl:.2f}")

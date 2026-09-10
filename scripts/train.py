@@ -1,5 +1,3 @@
-"""CLI: fine-tune wav2vec2 for Kazakh ASR (config file + CLI overrides)."""
-
 from __future__ import annotations
 
 import argparse
@@ -14,7 +12,6 @@ from narkesken.training import TrainConfig, run_training  # noqa: E402
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, help="YAML/JSON TrainConfig file.")
-    # Common overrides (None => fall back to config/defaults).
     p.add_argument("--dataset")
     p.add_argument("--output-dir", dest="output_dir")
     p.add_argument("--base-model", dest="base_model")

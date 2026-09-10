@@ -1,10 +1,3 @@
-"""Standard error-rate metrics (WER / CER) with a self-contained aligner.
-
-``jiwer`` is used when available for the headline WER number, but we also ship a
-dependency-free Levenshtein aligner because the morphology-aware metric
-(:mod:`narkesken.metrics.morph_wer`) needs the *alignment*, not just the score.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -27,10 +20,6 @@ class AlignOp:
 
 
 def align(ref: Sequence[str], hyp: Sequence[str]) -> list[AlignOp]:
-    """Levenshtein alignment with backtrace. Returns the edit script.
-
-    Uses unit costs (the classic WER model). O(|ref|·|hyp|) time and memory.
-    """
     n, m = len(ref), len(hyp)
     d = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(n + 1):
@@ -41,12 +30,11 @@ def align(ref: Sequence[str], hyp: Sequence[str]) -> list[AlignOp]:
         for j in range(1, m + 1):
             cost = 0 if ref[i - 1] == hyp[j - 1] else 1
             d[i][j] = min(
-                d[i - 1][j] + 1,        # deletion
-                d[i][j - 1] + 1,        # insertion
-                d[i - 1][j - 1] + cost, # sub / match
+                d[i - 1][j] + 1,
+                d[i][j - 1] + 1,
+                d[i - 1][j - 1] + cost,
             )
 
-    # Backtrace.
     ops: list[AlignOp] = []
     i, j = n, m
     while i > 0 or j > 0:
@@ -67,7 +55,6 @@ def align(ref: Sequence[str], hyp: Sequence[str]) -> list[AlignOp]:
 
 
 def word_error_rate(references: list[str], hypotheses: list[str]) -> float:
-    """Corpus WER. Uses ``jiwer`` if installed, else the built-in aligner."""
     try:
         import jiwer
 

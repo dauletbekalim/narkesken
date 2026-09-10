@@ -8,15 +8,15 @@ from narkesken.morphology.phonology import final_phoneme_class, harmony_class
 
 
 def test_harmony_class():
-    assert harmony_class("мектеп") == "front"   # last vowel е (front)
-    assert harmony_class("бала") == "back"       # last vowel а (back)
+    assert harmony_class("мектеп") == "front"
+    assert harmony_class("бала") == "back"
     assert harmony_class("үй") == "front"
 
 
 def test_final_phoneme_class():
     assert final_phoneme_class("бала") == "vowel"
-    assert final_phoneme_class("мектеп") == "voiceless"  # п
-    assert final_phoneme_class("үй") == "sonorant"       # й
+    assert final_phoneme_class("мектеп") == "voiceless"
+    assert final_phoneme_class("үй") == "sonorant"
 
 
 def test_segments_plural_root():
@@ -41,6 +41,5 @@ def test_bare_root_stays_whole():
 def test_verbal_negation_chain():
     seg = KazakhSegmenter()
     a = seg.best("келмедім")
-    # Should recover the verb root 'кел' and include a NEG marker.
     assert a.root == "кел"
     assert "NEG" in a.tags

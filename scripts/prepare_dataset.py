@@ -1,5 +1,3 @@
-"""CLI: package .wav + transcript pairs into a HuggingFace datasets directory."""
-
 from __future__ import annotations
 
 import argparse

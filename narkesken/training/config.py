@@ -1,5 +1,3 @@
-"""Typed training configuration with YAML/JSON loading and CLI overrides."""
-
 from __future__ import annotations
 
 import json
@@ -10,34 +8,29 @@ from typing import Any
 
 @dataclass
 class TrainConfig:
-    # data / model
     dataset: str = "data/prepared"
     output_dir: str = "checkpoints/narkesken"
     base_model: str = "facebook/wav2vec2-large-xlsr-53"
 
-    # optimization
     epochs: float = 30.0
     batch_size: int = 8
     grad_accum: int = 2
     learning_rate: float = 3e-4
     warmup_ratio: float = 0.1
     weight_decay: float = 0.005
-    lr_scheduler: str = "linear"          # or "cosine"
+    lr_scheduler: str = "linear"
     max_grad_norm: float = 1.0
 
-    # wav2vec2 specifics
     freeze_feature_encoder: bool = True
     attention_dropout: float = 0.05
     hidden_dropout: float = 0.05
     feat_proj_dropout: float = 0.05
-    mask_time_prob: float = 0.06          # wav2vec2's built-in SpecAugment
+    mask_time_prob: float = 0.06
     layerdrop: float = 0.05
     ctc_zero_infinity: bool = True
 
-    # augmentation (our extra pipeline, applied on-the-fly)
     use_spec_augment: bool = True
 
-    # runtime
     fp16: bool = True
     eval_strategy: str = "epoch"
     save_strategy: str = "epoch"
@@ -70,7 +63,6 @@ class TrainConfig:
         return cls(**clean)
 
     def apply_overrides(self, overrides: dict[str, Any]) -> "TrainConfig":
-        """Return a copy with non-None overrides applied (for CLI merging)."""
         merged = asdict(self)
         for k, v in overrides.items():
             if v is not None and k in merged:

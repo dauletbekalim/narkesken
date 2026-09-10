@@ -1,13 +1,3 @@
-"""Transcription: run a fine-tuned wav2vec2 model + choose a CTC decoder.
-
-Supports three decoding strategies:
-
-- ``greedy``       — best-path argmax (fast baseline).
-- ``beam``         — CTC prefix beam search (no LM).
-- ``beam+lm``      — CTC prefix beam search with n-gram LM shallow fusion,
-                     optionally morpheme-factored (recommended for Kazakh).
-"""
-
 from __future__ import annotations
 
 import math
@@ -33,7 +23,6 @@ class Transcriber:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device).eval()
 
-        # id<->char maps and blank id (CTC blank == pad token for wav2vec2).
         vocab = self.processor.tokenizer.get_vocab()
         self.id_to_char = {i: c for c, i in vocab.items()}
         self.blank_id = self.processor.tokenizer.pad_token_id
